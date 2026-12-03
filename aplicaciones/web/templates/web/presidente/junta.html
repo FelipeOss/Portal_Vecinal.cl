@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+{% block titulo %}Mi junta{% endblock %}
+{% block contenido %}
+<div class="d-flex flex-wrap justify-content-between align-items-start mb-4 gap-2">
+  <div>
+    <h1 class="h3 mb-1">{{ junta.nombre }}</h1>
+    <p class="text-secondary mb-0">{{ junta.direccion }} · {{ junta.comuna.nombre }}</p>
+  </div>
+  <a href="{% url 'presidente_solicitudes' %}" class="btn btn-outline-primary">Revisar solicitudes</a>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3"><div class="card"><div class="card-body"><div class="stat-number">{{ vecinos|length }}</div><div class="stat-label">Vecinos</div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="card"><div class="card-body"><div class="stat-number">{{ presidentes|length }}</div><div class="stat-label">Presidentes</div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="card"><div class="card-body"><div class="stat-number">{{ espacios|length }}</div><div class="stat-label">Espacios comunes</div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="card"><div class="card-body"><div class="stat-number">{{ solicitudes|length }}</div><div class="stat-label">Solicitudes recientes</div></div></div></div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-lg-7">
+    <div class="card h-100">
+      <div class="card-header bg-white fw-semibold">Información de la junta</div>
+      <div class="card-body">
+        <dl class="row mb-0 small">
+          <dt class="col-4">Nombre</dt><dd class="col-8">{{ junta.nombre }}</dd>
+          <dt class="col-4">Dirección</dt><dd class="col-8">{{ junta.direccion }}</dd>
+          <dt class="col-4">Comuna</dt><dd class="col-8">{{ junta.comuna.nombre }}</dd>
+          <dt class="col-4">RUT</dt><dd class="col-8">{{ junta.rut|default:"—" }}</dd>
+          <dt class="col-4">Correo</dt><dd class="col-8">{{ junta.email|default:"—" }}</dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card h-100">
+      <div class="card-header bg-white fw-semibold">Presidentes de la junta</div>
+      <ul class="list-group list-group-flush">
+        {% for p in presidentes %}
+        <li class="list-group-item">
+          <div class="fw-semibold">{{ p.nombre }}</div>
+          <div class="small text-secondary">{{ p.email }} · {{ p.rut }}</div>
+        </li>
+        {% empty %}
+        <li class="list-group-item text-secondary">No hay presidentes asignados.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+
+<div class="card mb-4">
+  <div class="card-header bg-white fw-semibold">Espacios comunes</div>
+  <div class="card-body">
+    <h2 class="h6">Agregar espacio común</h2>
+    <form method="post" action="{% url 'presidente_espacio_crear' %}" class="row g-2 mb-4">
+      {% csrf_token %}
+      <div class="col-12">
+        <label for="{{ form.titulo.id_for_label }}" class="form-label">Nombre</label>
+        {{ form.titulo }}
+      </div>
+      <div class="col-12">
+        <label for="{{ form.contenido.id_for_label }}" class="form-label">Publicación</label>
+        {{ form.contenido }}
+        <div class="form-text">Describe el lugar, su ubicación y las condiciones de uso.</div>
+      </div>
+      <div class="col-12">
+        <button type="submit" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Crear espacio</button>
+      </div>
+    </form>
+
+    <div class="table-responsive">
+      <table class="table align-middle mb-0">
+        <thead class="table-light"><tr><th>Espacio</th><th>Publicación</th><th>Estado</th><th class="text-end">Acciones</th></tr></thead>
+        <tbody>
+          {% for espacio in espacios %}
+          <tr>
+            <td class="fw-semibold">{{ espacio.titulo }}<div class="small text-secondary">{{ espacio.creado|date:"d-m-Y" }}</div></td>
+            <td class="small">{{ espacio.contenido|truncatechars:120 }}</td>
+            <td>
+              {% if espacio.visible %}<span class="badge text-bg-success">Visible</span>
+              {% else %}<span class="badge text-bg-secondary">Oculto</span>{% endif %}
+            </td>
+            <td class="text-end">
+              <form method="post" action="{% url 'presidente_espacio_estado' espacio.pk %}" class="d-inline">
+                {% csrf_token %}
+                {% if espacio.visible %}
+                <button type="submit" name="accion" value="ocultar" class="btn btn-sm btn-outline-secondary">Ocultar</button>
+                {% else %}
+                <button type="submit" name="accion" value="mostrar" class="btn btn-sm btn-outline-success">Mostrar</button>
+                {% endif %}
+              </form>
+              <form method="post" action="{% url 'presidente_espacio_eliminar' espacio.pk %}" class="d-inline" onsubmit="return confirm('¿Eliminar este espacio común?');">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm btn-outline-danger">Eliminar</button>
+              </form>
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="4" class="text-center text-secondary py-4">Aún no hay espacios comunes.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="card h-100">
+      <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <span class="fw-semibold">Solicitudes recientes</span>
+        <a href="{% url 'presidente_solicitudes' %}" class="small">Ver todas</a>
+      </div>
+      <div class="table-responsive">
+        <table class="table align-middle mb-0">
+          <thead class="table-light"><tr><th>Folio</th><th>Vecino</th><th>Tipo</th><th>Estado</th></tr></thead>
+          <tbody>
+            {% for s in solicitudes %}
+            <tr>
+              <td class="fw-semibold">{{ s.codigo }}<div class="small text-secondary fw-normal">{{ s.fecha }}</div></td>
+              <td>{{ s.vecino }}</td>
+              <td>{{ s.tipo }}{% if s.espacio %}<div class="small text-secondary">{{ s.espacio }} · {{ s.fecha_uso }} {{ s.hora_uso }}</div>{% endif %}</td>
+              <td>{% include "_estado.html" with estado=s.estado %}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="4" class="text-center text-secondary py-4">Sin solicitudes.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card h-100">
+      <div class="card-header bg-white fw-semibold">Vecinos de la junta</div>
+      <div class="table-responsive">
+        <table class="table align-middle mb-0">
+          <thead class="table-light"><tr><th>Nombre</th><th>RUT</th><th>Correo</th></tr></thead>
+          <tbody>
+            {% for v in vecinos %}
+            <tr>
+              <td>{{ v.nombre }}</td>
+              <td>{{ v.rut }}</td>
+              <td class="small text-secondary">{{ v.email }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="3" class="text-center text-secondary py-4">Sin vecinos.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

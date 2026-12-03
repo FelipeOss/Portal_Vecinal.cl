@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block titulo %}{{ comuna.nombre }}{% endblock %}
+{% block contenido %}
+<div class="mb-4">
+  <div class="small text-secondary"><a href="{% url 'admin_comunas' %}">Comunas</a> · Detalle</div>
+  <h1 class="h3 mb-1">{{ comuna.nombre }}</h1>
+  <p class="text-secondary mb-0">{{ comuna.direccion_municipalidad|default:"Sin dirección municipal registrada" }}</p>
+</div>
+
+<div class="card">
+  <div class="card-header bg-white fw-semibold">Juntas de vecinos</div>
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead class="table-light"><tr><th>Junta</th><th>Dirección</th><th>Vecinos</th><th>Presidente</th><th>Estado</th><th></th></tr></thead>
+      <tbody>
+        {% for j in juntas %}
+        <tr>
+          <td class="fw-semibold">{{ j.nombre }}</td>
+          <td class="small text-secondary">{{ j.direccion }}</td>
+          <td>{{ j.vecinos }}</td>
+          <td>{{ j.presidente }}</td>
+          <td>{% if j.activa %}<span class="badge text-bg-success">Activa</span>{% else %}<span class="badge text-bg-secondary">Inactiva</span>{% endif %}</td>
+          <td class="text-end"><a href="{% url 'admin_junta_detalle' j.id %}" class="btn btn-sm btn-outline-primary">Ver</a></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="text-center text-secondary py-4">Esta comuna no tiene juntas registradas.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

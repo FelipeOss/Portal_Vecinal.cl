@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+{% block titulo %}{{ junta.nombre }}{% endblock %}
+{% block contenido %}
+<div class="d-flex flex-wrap justify-content-between align-items-start mb-4 gap-2">
+  <div>
+    <div class="small text-secondary">
+      <a href="{% url 'admin_juntas' %}">Juntas de vecinos</a> ·
+      <a href="{% url 'admin_comuna_detalle' junta.comuna_id %}">{{ junta.comuna.nombre }}</a>
+    </div>
+    <h1 class="h3 mb-1">{{ junta.nombre }}</h1>
+    <p class="text-secondary mb-0">{{ junta.direccion }}</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{% url 'admin_junta_editar' junta.pk %}" class="btn btn-outline-secondary">Editar</a>
+    <form method="post" action="{% url 'admin_junta_estado' junta.pk %}">
+      {% csrf_token %}
+      {% if junta.activa %}
+      <button type="submit" name="accion" value="desactivar" class="btn btn-outline-danger">Desactivar junta</button>
+      {% else %}
+      <button type="submit" name="accion" value="activar" class="btn btn-success">Activar junta</button>
+      {% endif %}
+    </form>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3"><div class="card"><div class="card-body"><div class="stat-number">{{ vecinos|length }}</div><div class="stat-label">Cuentas</div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="card"><div class="card-body"><div class="stat-number">{{ presidentes|length }}</div><div class="stat-label">Cuentas PJV</div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="card"><div class="card-body"><div class="stat-number">{{ espacios|length }}</div><div class="stat-label">Espacios comunes</div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="card"><div class="card-body"><div class="stat-number">{{ solicitudes|length }}</div><div class="stat-label">Solicitudes recientes</div></div></div></div>
+</div>
+
+{% if not junta.activa %}
+<div class="alert alert-warning"><i class="bi bi-exclamation-triangle"></i> Esta junta está inactiva: sus cuentas no pueden ingresar y sus espacios no se muestran a los vecinos.</div>
+{% endif %}
+
+<div class="row g-3 mb-4">
+  <div class="col-lg-6">
+    <div class="card h-100">
+      <div class="card-header bg-white fw-semibold">Datos de la junta</div>
+      <div class="card-body">
+        <dl class="row mb-0 small">
+          <dt class="col-4">Comuna</dt><dd class="col-8">{{ junta.comuna.nombre }}</dd>
+          <dt class="col-4">Dirección</dt><dd class="col-8">{{ junta.direccion }}</dd>
+          <dt class="col-4">RUT</dt><dd class="col-8">{{ junta.rut|default:"—" }}</dd>
+          <dt class="col-4">Correo</dt><dd class="col-8">{{ junta.email|default:"—" }}</dd>
+          <dt class="col-4">Estado</dt><dd class="col-8">{% if junta.activa %}<span class="badge text-bg-success">Activa</span>{% else %}<span class="badge text-bg-secondary">Inactiva</span>{% endif %}</dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card h-100">
+      <div class="card-header bg-white fw-semibold">Cuentas PJV</div>
+      <ul class="list-group list-group-flush">
+        {% for p in presidentes %}
+        <li class="list-group-item d-flex justify-content-between align-items-center gap-2">
+          <div>
+            <div class="fw-semibold">{{ p.nombre }} {% if not p.is_active %}<span class="badge text-bg-secondary">Revocada</span>{% endif %}</div>
+            <div class="small text-secondary">{{ p.email }} · {{ p.rut }}</div>
+          </div>
+          <form method="post" action="{% url 'admin_presidente_estado' junta.pk p.pk %}">
+            {% csrf_token %}
+            {% if p.is_active %}
+            <button type="submit" name="accion" value="revocar" class="btn btn-sm btn-outline-danger">Revocar</button>
+            {% else %}
+            <button type="submit" name="accion" value="reactivar" class="btn btn-sm btn-outline-success">Reactivar</button>
+            {% endif %}
+          </form>
+        </li>
+        {% empty %}
+        <li class="list-group-item text-secondary">No hay cuentas PJV.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+
+<div class="card mb-4">
+  <div class="card-header bg-white fw-semibold">Agregar cuenta PJV</div>
+  <div class="card-body">
+    <form method="post" action="{% url 'admin_presidente_crear' junta.pk %}" class="row g-2">
+      {% csrf_token %}
+      {% if form_presidente.non_field_errors %}
+      <div class="col-12"><div class="alert alert-danger mb-0">{{ form_presidente.non_field_errors }}</div></div>
+      {% endif %}
+      {% for field in form_presidente %}
+      <div class="col-md-6">
+        <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
+        {{ field }}
+        {% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+        {% if field.name == "hogar" %}<div class="form-text">Déjalo vacío y usa “O crear dirección” si no existe un hogar.</div>{% endif %}
+      </div>
+      {% endfor %}
+      <div class="col-12">
+        <button type="submit" class="btn btn-primary"><i class="bi bi-person-plus"></i> Crear cuenta PJV</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-lg-6">
+    <div class="card h-100">
+      <div class="card-header bg-white fw-semibold">Espacios comunes</div>
+      <ul class="list-group list-group-flush">
+        {% for e in espacios %}
+        <li class="list-group-item">
+          <div class="fw-semibold">{{ e.titulo }} {% if not e.visible %}<span class="badge text-bg-secondary">Oculto</span>{% endif %}</div>
+          <div class="small text-secondary">{{ e.contenido|truncatechars:120 }}</div>
+        </li>
+        {% empty %}
+        <li class="list-group-item text-secondary">Sin espacios comunes.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card h-100">
+      <div class="card-header bg-white fw-semibold">Solicitudes recientes</div>
+      <div class="table-responsive">
+        <table class="table align-middle mb-0">
+          <thead class="table-light"><tr><th>Folio</th><th>Vecino</th><th>Tipo</th><th>Estado</th></tr></thead>
+          <tbody>
+            {% for s in solicitudes %}
+            <tr>
+              <td>{{ s.codigo }}</td>
+              <td>{{ s.vecino }}</td>
+              <td>{{ s.tipo }}{% if s.espacio %}<div class="small text-secondary">{{ s.espacio }}</div>{% endif %}</td>
+              <td>{% include "_estado.html" with estado=s.estado %}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="4" class="text-center text-secondary py-4">Sin solicitudes.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header bg-white fw-semibold">Cuentas de la junta</div>
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead class="table-light"><tr><th>Nombre</th><th>RUT</th><th>Correo</th><th>Rol</th><th>Estado</th></tr></thead>
+      <tbody>
+        {% for v in vecinos %}
+        <tr>
+          <td>{{ v.nombre }}</td>
+          <td>{{ v.rut }}</td>
+          <td class="small text-secondary">{{ v.email }}</td>
+          <td class="text-capitalize">{{ v.rol }}</td>
+          <td>{% if v.is_active %}<span class="badge text-bg-success">Activa</span>{% else %}<span class="badge text-bg-secondary">Inactiva</span>{% endif %}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="text-center text-secondary py-4">Sin cuentas.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

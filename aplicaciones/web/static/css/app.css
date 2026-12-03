@@ -1,0 +1,372 @@
+:root {
+  --jv-primary: #343a40;
+  --jv-primary-dark: #212529;
+  --jv-institutional: #0b2a4a;
+  --jv-institutional-dark: #071c33;
+  --jv-red: #c8102e;
+  --jv-yellow: #f2c14e;
+  --jv-yellow-dark: #d9a92f;
+  --jv-accent: var(--jv-yellow);
+  --jv-soft: #eef1f4;
+  --jv-bg: #e9ecef;
+  --jv-bg-soft: #dee2e6;
+  --jv-surface: #ffffff;
+  --jv-text: #212529;
+  --jv-muted: #6c757d;
+  --jv-border: #ced4da;
+  --jv-rol-vecino: #7a1626;
+  --jv-rol-presidente: #14532d;
+  --jv-rol-administrador: #343a40;
+}
+
+body {
+  background-color: var(--jv-bg);
+  color: var(--jv-text);
+}
+
+.navbar-jv {
+  background: var(--jv-primary-dark);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+}
+
+.navbar-jv.navbar-rol-vecino {
+  background: var(--jv-rol-vecino);
+}
+
+.navbar-jv.navbar-rol-presidente {
+  background: var(--jv-rol-presidente);
+}
+
+.navbar-jv.navbar-rol-administrador {
+  background: var(--jv-rol-administrador);
+}
+
+.btn-primary {
+  --bs-btn-color: var(--jv-yellow);
+  --bs-btn-bg: var(--jv-institutional);
+  --bs-btn-border-color: var(--jv-institutional);
+  --bs-btn-hover-color: var(--jv-institutional);
+  --bs-btn-hover-bg: var(--jv-yellow);
+  --bs-btn-hover-border-color: var(--jv-yellow);
+  --bs-btn-active-color: var(--jv-institutional);
+  --bs-btn-active-bg: var(--jv-yellow-dark);
+  --bs-btn-active-border-color: var(--jv-yellow-dark);
+  --bs-btn-disabled-color: var(--jv-yellow);
+  --bs-btn-disabled-bg: var(--jv-institutional);
+  --bs-btn-disabled-border-color: var(--jv-institutional);
+  --bs-btn-focus-shadow-rgb: 242, 193, 78;
+}
+
+.btn-outline-primary {
+  --bs-btn-color: var(--jv-institutional);
+  --bs-btn-border-color: var(--jv-institutional);
+  --bs-btn-hover-color: var(--jv-yellow);
+  --bs-btn-hover-bg: var(--jv-institutional);
+  --bs-btn-hover-border-color: var(--jv-institutional);
+  --bs-btn-active-color: var(--jv-yellow);
+  --bs-btn-active-bg: var(--jv-institutional);
+  --bs-btn-active-border-color: var(--jv-institutional);
+  --bs-btn-focus-shadow-rgb: 242, 193, 78;
+}
+
+.btn-outline-secondary {
+  --bs-btn-hover-color: var(--jv-yellow);
+  --bs-btn-hover-bg: var(--jv-institutional);
+  --bs-btn-hover-border-color: var(--jv-institutional);
+  --bs-btn-active-color: var(--jv-yellow);
+  --bs-btn-active-bg: var(--jv-institutional);
+  --bs-btn-active-border-color: var(--jv-institutional);
+}
+
+.btn-warning {
+  --bs-btn-color: var(--jv-institutional);
+  --bs-btn-bg: var(--jv-yellow);
+  --bs-btn-border-color: var(--jv-yellow);
+  --bs-btn-hover-color: var(--jv-institutional);
+  --bs-btn-hover-bg: var(--jv-yellow-dark);
+  --bs-btn-hover-border-color: var(--jv-yellow-dark);
+  --bs-btn-active-color: var(--jv-institutional);
+  --bs-btn-active-bg: var(--jv-yellow-dark);
+  --bs-btn-active-border-color: var(--jv-yellow-dark);
+}
+
+.navbar .btn-outline-light {
+  --bs-btn-color: var(--jv-yellow);
+  --bs-btn-border-color: var(--jv-yellow);
+  --bs-btn-hover-color: var(--jv-institutional);
+  --bs-btn-hover-bg: var(--jv-yellow);
+  --bs-btn-hover-border-color: var(--jv-yellow);
+  --bs-btn-active-color: var(--jv-institutional);
+  --bs-btn-active-bg: var(--jv-yellow-dark);
+  --bs-btn-active-border-color: var(--jv-yellow-dark);
+}
+
+.brand-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 0.5rem;
+  background-color: var(--jv-accent);
+  color: var(--jv-primary-dark);
+  font-weight: 700;
+  font-size: 0.85rem;
+  letter-spacing: 0.02em;
+}
+
+.login-wrap {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1rem;
+  background:
+    radial-gradient(circle at 50% 12%, rgba(11, 42, 74, 0.10), transparent 44%),
+    linear-gradient(160deg, #eef3f9, #ffffff 65%);
+}
+
+.login-wrap .login-card > .text-center {
+  color: var(--jv-institutional);
+}
+
+.login-wrap .login-card > .text-center p {
+  color: #495057 !important;
+}
+
+.login-wrap .card {
+  border-color: var(--jv-border);
+  border-top: 4px solid var(--jv-yellow);
+  box-shadow: 0 18px 45px rgba(11, 42, 74, 0.16);
+}
+
+.login-card {
+  width: 100%;
+  max-width: 26rem;
+}
+
+.card {
+  border-color: var(--jv-border);
+  box-shadow: 0 2px 8px rgba(33, 37, 41, 0.05);
+}
+
+.card-header {
+  border-bottom-color: var(--jv-border);
+}
+
+.table {
+  --bs-table-border-color: var(--jv-border);
+}
+
+.table-light {
+  --bs-table-bg: #f1f3f5;
+  --bs-table-border-color: var(--jv-border);
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--jv-yellow-dark);
+  box-shadow: 0 0 0 0.2rem rgba(242, 193, 78, 0.22);
+}
+
+.alert {
+  --bs-alert-color: var(--jv-text);
+  --bs-alert-bg: var(--jv-surface);
+  --bs-alert-border-color: var(--jv-border);
+  border-width: 1px;
+  border-left-width: 4px;
+  border-radius: 0.5rem;
+  padding: 0.9rem 1rem;
+  box-shadow: 0 2px 8px rgba(33, 37, 41, 0.06);
+}
+
+.alert-success {
+  border-left-color: #198754;
+}
+
+.alert-info {
+  border-left-color: #0d6efd;
+}
+
+.alert-warning {
+  border-left-color: var(--jv-yellow-dark);
+}
+
+.alert-danger {
+  border-left-color: var(--jv-red);
+}
+
+.alert-light {
+  border-left-color: var(--jv-primary);
+}
+
+.modal-content {
+  border: 1px solid var(--jv-border);
+  border-top: 4px solid var(--jv-yellow);
+  border-radius: 0.75rem;
+  box-shadow: 0 1.25rem 2.5rem rgba(11, 42, 74, 0.18);
+  overflow: hidden;
+}
+
+.modal-header {
+  background-color: var(--jv-surface);
+  border-bottom-color: var(--jv-border);
+}
+
+.modal-title {
+  color: var(--jv-institutional);
+  font-weight: 600;
+}
+
+.modal-body {
+  background-color: var(--jv-surface);
+}
+
+.modal-footer {
+  background-color: #f8f9fa;
+  border-top-color: var(--jv-border);
+}
+
+.modal-backdrop.show {
+  opacity: 0.5;
+}
+
+.login-brand {
+  width: 3rem;
+  height: 3rem;
+  font-size: 1.1rem;
+  border-radius: 0.75rem;
+}
+
+.demo-box {
+  background-color: #fff;
+  border: 1px dashed #ced4da;
+  border-radius: 0.5rem;
+  font-size: 0.85rem;
+}
+
+.doc-option {
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+  border: 1px solid #dee2e6;
+}
+
+.doc-option:hover {
+  border-color: var(--jv-primary);
+  box-shadow: 0 4px 14px rgba(33, 37, 41, 0.12);
+}
+
+.btn-check:checked + .doc-option {
+  border-color: var(--jv-yellow-dark);
+  box-shadow: 0 0 0 0.2rem rgba(242, 193, 78, 0.25);
+  background-color: #fffaf0;
+}
+
+.stat-number {
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--jv-primary);
+}
+
+.stat-label {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #6c757d;
+}
+
+.cat-chip {
+  display: inline-block;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  background-color: var(--jv-soft);
+  color: var(--jv-primary-dark);
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.notif-nueva {
+  background-color: #fff8e1;
+  border-left: 3px solid var(--jv-accent);
+}
+
+.badge-estado {
+  font-weight: 600;
+  font-size: 0.72rem;
+  letter-spacing: 0.02em;
+  padding: 0.35rem 0.6rem;
+  border-radius: 999px;
+}
+
+.estado-en_revision {
+  background-color: #fff3cd;
+  color: #664d03;
+}
+
+.estado-aprobada {
+  background-color: #d1e7dd;
+  color: #0f5132;
+}
+
+.estado-listo {
+  background-color: #d1e7dd;
+  color: #0f5132;
+}
+
+.estado-rechazada {
+  background-color: #f8d7da;
+  color: #842029;
+}
+
+.timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  position: relative;
+}
+
+.timeline li {
+  position: relative;
+  padding: 0 0 1.25rem 1.75rem;
+}
+
+.timeline li:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  left: 0.4rem;
+  top: 1rem;
+  bottom: 0;
+  width: 2px;
+  background-color: #dee2e6;
+}
+
+.timeline .punto {
+  position: absolute;
+  left: 0;
+  top: 0.3rem;
+  width: 0.85rem;
+  height: 0.85rem;
+  border-radius: 50%;
+  background-color: #adb5bd;
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 1px #adb5bd;
+}
+
+.timeline li.hecho .punto,
+.timeline li.activo .punto {
+  background-color: var(--jv-primary);
+  box-shadow: 0 0 0 1px var(--jv-primary);
+}
+
+.timeline li.activo .punto {
+  background-color: var(--jv-accent);
+  box-shadow: 0 0 0 1px var(--jv-accent);
+}
+
+.paso-detalle {
+  font-size: 0.85rem;
+  color: #6c757d;
+  margin-top: 0.15rem;
+}

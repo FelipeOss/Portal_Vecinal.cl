@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block titulo %}Espacios comunes{% endblock %}
+{% block contenido %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+  <div>
+    <h1 class="h3 mb-0">Espacios comunes</h1>
+    <p class="text-secondary mb-0">Espacios disponibles en {{ junta.nombre }}.</p>
+  </div>
+  <a href="{% url 'vecino_solicitudes' %}" class="btn btn-outline-secondary">Ver mis solicitudes</a>
+</div>
+
+{% if form.errors %}
+<div class="alert alert-danger">
+  <strong>Revisa la solicitud:</strong>
+  <ul class="mb-0">
+    {% for field in form %}{% for error in field.errors %}<li>{{ field.label }}: {{ error }}</li>{% endfor %}{% endfor %}
+    {% for error in form.non_field_errors %}<li>{{ error }}</li>{% endfor %}
+  </ul>
+</div>
+{% endif %}
+
+<div class="row g-3 mb-4">
+  {% for espacio in espacios %}
+  <div class="col-md-6">
+    <div class="card h-100">
+      <div class="card-body">
+        <h2 class="h5">{{ espacio.titulo }}</h2>
+        <div class="text-secondary small">{{ espacio.contenido|linebreaks }}</div>
+      </div>
+      <div class="card-footer bg-white border-0 pt-0">
+        <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#modalSolicitud"
+                data-espacio="{{ espacio.pk }}" data-titulo="{{ espacio.titulo }}">
+          <i class="bi bi-calendar-plus"></i> Solicitar espacio
+        </button>
+      </div>
+    </div>
+  </div>
+  {% empty %}
+  <div class="col-12"><div class="alert alert-info mb-0">Tu junta aún no tiene espacios comunes disponibles.</div></div>
+  {% endfor %}
+</div>
+
+<h2 class="h5 mb-3">Mis solicitudes de espacios</h2>
+<div class="card">
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead class="table-light"><tr><th>Seguimiento</th><th>Espacio</th><th>Uso</th><th>Estado</th><th></th></tr></thead>
+      <tbody>
+        {% for s in solicitudes %}
+        <tr>
+          <td class="fw-semibold">{{ s.codigo }}<div class="small text-secondary fw-normal">{{ s.fecha }}</div></td>
+          <td>{{ s.espacio }}</td>
+          <td>{{ s.uso.fecha }} · {{ s.uso.horario }}<div class="small text-secondary">Responsable: {{ s.uso.responsable }}</div></td>
+          <td>{% include "_estado.html" with estado=s.estado %}</td>
+          <td class="text-end"><a href="{% url 'vecino_solicitud_detalle' s.id %}" class="btn btn-sm btn-outline-primary">Ver</a></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="text-center text-secondary py-4">Aún no has solicitado espacios comunes.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="modal fade" id="modalSolicitud" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <form method="post" class="modal-content">
+      {% csrf_token %}
+      {{ form.espacio }}
+      <div class="modal-header">
+        <h5 class="modal-title">Solicitar <span id="espacio-titulo"></span></h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="mb-3">
+          <label for="{{ form.fecha_uso.id_for_label }}" class="form-label">Fecha</label>
+          {{ form.fecha_uso }}
+        </div>
+        <div class="mb-3">
+          <label for="{{ form.hora_uso.id_for_label }}" class="form-label">Hora</label>
+          {{ form.hora_uso }}
+        </div>
+        <div class="mb-3">
+          <label for="{{ form.responsable.id_for_label }}" class="form-label">Nombre del responsable</label>
+          {{ form.responsable }}
+        </div>
+        <div class="mb-0">
+          <label for="{{ form.justificacion.id_for_label }}" class="form-label">Justificación</label>
+          {{ form.justificacion }}
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+        <button type="submit" class="btn btn-primary"><i class="bi bi-send"></i> Enviar solicitud</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.getElementById("modalSolicitud").addEventListener("show.bs.modal", (e) => {
+    const d = e.relatedTarget.dataset;
+    document.getElementById("id_espacio").value = d.espacio;
+    document.getElementById("espacio-titulo").textContent = d.titulo;
+  });
+</script>
+{% endblock %}
